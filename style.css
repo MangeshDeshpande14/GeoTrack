@@ -1,0 +1,600 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+    --bg-dark: #0f172a;
+    --panel-bg: rgba(15, 23, 42, 0.88);
+    --card-bg: rgba(255, 255, 255, 0.07);
+    --border: rgba(255, 255, 255, 0.12);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --primary: #3b82f6;
+    --accent: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body,
+html {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    background: var(--bg-dark);
+    color: var(--text);
+}
+
+.app-container {
+    position: relative;
+    height: 100vh;
+    width: 100vw;
+}
+
+#map {
+    height: 100%;
+    width: 100%;
+    z-index: 1;
+}
+
+/* Dark mode filter applied only to map tiles (keeps markers/trails normal) */
+#map.dark-tiles .leaflet-tile-pane {
+    filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+}
+
+/* Pulsing User Marker */
+.user-dot {
+    width: 16px;
+    height: 16px;
+    background: #3b82f6;
+    border: 3px solid #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
+    animation: pulse-dot 2s infinite;
+}
+
+@keyframes pulse-dot {
+    0% {
+        box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
+    }
+
+    70% {
+        box-shadow: 0 0 0 18px rgba(59, 130, 246, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+    }
+}
+
+/* Top Floating Overlay */
+.top-overlay {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    right: 14px;
+    z-index: 1000;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.address-bar,
+.map-style-switcher {
+    pointer-events: auto;
+    background: var(--panel-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.address-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    max-width: 520px;
+    flex: 1;
+}
+
+.address-bar i {
+    color: var(--primary);
+    font-size: 22px;
+}
+
+.address-text {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    flex: 1;
+}
+
+#address-display {
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#coords-display {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+}
+
+.badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 20px;
+    background: rgba(148, 163, 184, 0.2);
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.badge.high {
+    background: rgba(16, 185, 129, 0.2);
+    color: #34d399;
+}
+
+.badge.medium {
+    background: rgba(245, 158, 11, 0.2);
+    color: #fbbf24;
+}
+
+.badge.low {
+    background: rgba(239, 68, 68, 0.2);
+    color: #f87171;
+}
+
+/* Map Style Switcher */
+.map-style-switcher {
+    display: flex;
+    padding: 4px;
+    gap: 4px;
+}
+
+.style-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.style-btn.active {
+    background: var(--primary);
+    color: #fff;
+}
+
+/* Status Banner */
+.status-banner {
+    position: absolute;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1001;
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid var(--primary);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 24px;
+    font-size: 13px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    transition: opacity 0.25s ease;
+}
+
+.status-banner.error {
+    border-color: var(--danger);
+    color: #fca5a5;
+}
+
+.status-banner.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Bottom Control & Telemetry Panel */
+.bottom-panel {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 28px);
+    max-width: 780px;
+    z-index: 1000;
+    background: var(--panel-bg);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border: none;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    transition: transform 0.15s, opacity 0.2s;
+}
+
+.btn:active {
+    transform: scale(0.97);
+}
+
+.btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.btn i {
+    font-size: 18px;
+}
+
+.btn.primary {
+    background: var(--primary);
+    flex: 1;
+}
+
+.btn.accent {
+    background: var(--accent);
+    flex: 1;
+}
+
+.btn.danger {
+    background: var(--danger);
+}
+
+.btn.icon-btn {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+}
+
+.btn.icon-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+/* Telemetry Grid */
+.telemetry-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.stat-box {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+}
+
+.stat-box .label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 3px;
+}
+
+.stat-box .value {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.stat-box .value small {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
+}
+
+.compass-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+#compass-needle {
+    font-size: 16px;
+    color: var(--accent);
+    transition: transform 0.3s ease;
+}
+
+@media (max-width: 600px) {
+    .telemetry-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .top-overlay {
+        flex-direction: column;
+    }
+
+    .address-bar {
+        width: 100%;
+    }
+}
+
+/* ================= PHASE 2: SAVED PLACES & GEOFENCE DRAWER ================= */
+.side-drawer {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    bottom: 14px;
+    width: 340px;
+    max-width: calc(100vw - 28px);
+    z-index: 1100;
+    background: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: -8px 0 32px rgba(0, 0, 0, 0.5);
+    transform: translateX(115%);
+    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.side-drawer.open {
+    transform: translateX(0);
+}
+
+.drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.drawer-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.drawer-title i {
+    color: var(--primary);
+}
+
+.close-icon {
+    cursor: pointer;
+    color: var(--muted);
+}
+
+.close-icon:hover {
+    color: #fff;
+}
+
+/* Pin Form */
+.pin-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--card-bg);
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+}
+
+.pin-form input {
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: #fff;
+    font-size: 13px;
+    outline: none;
+}
+
+.pin-form input:focus {
+    border-color: var(--primary);
+}
+
+/* Geofence Card */
+.geofence-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid var(--warning);
+    border-radius: 12px;
+    padding: 10px 12px;
+}
+
+.geofence-card.hidden {
+    display: none;
+}
+
+.geofence-title {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fbbf24;
+}
+
+.geofence-title i {
+    font-size: 16px;
+}
+
+#geofence-details {
+    font-size: 12px;
+    color: var(--text);
+    margin-top: 3px;
+}
+
+.small-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+}
+
+/* Places List */
+.places-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 4px;
+}
+
+.places-list::-webkit-scrollbar {
+    width: 4px;
+}
+
+.places-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+}
+
+.place-item {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.place-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.place-name {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.place-distance {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    background: rgba(16, 185, 129, 0.15);
+    padding: 3px 7px;
+    border-radius: 12px;
+    white-space: nowrap;
+}
+
+.place-note {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.place-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.place-actions button {
+    flex: 1;
+    padding: 6px 8px;
+    font-size: 11px;
+    font-weight: 500;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.place-actions button:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.place-actions button.del-btn:hover {
+    background: rgba(239, 68, 68, 0.25);
+    border-color: var(--danger);
+}
+
+.place-actions button i {
+    font-size: 14px;
+}
+
+.empty-places {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 24px;
+}
+
+/* ================= PHASE 3: TRIP HISTORY & REPLAY ================= */
+.replay-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #34d399;
+    font-weight: 500;
+}
+
+.replay-banner.hidden {
+    display: none;
+}
+
+.trip-stats-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 2px 0;
+}
+
+.trip-pill {
+    font-size: 11px;
+    color: var(--muted);
+    background: rgba(0, 0, 0, 0.25);
+    padding: 3px 8px;
+    border-radius: 8px;
+}
+
+.trip-pill strong {
+    color: var(--text);
+}

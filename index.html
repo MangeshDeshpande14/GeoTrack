@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoTrack - Live GPS & Location Tracker</title>
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Material Icons -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Map Viewport -->
+        <div id="map"></div>
+
+        <!-- Top Floating Bar: Address & Map Style Switcher -->
+        <div class="top-overlay">
+            <div class="address-bar">
+                <i class="material-icons">location_on</i>
+                <div class="address-text">
+                    <span id="address-display">Tap "Locate Me" or "Start Watch" to begin</span>
+                    <small id="coords-display">Lat: - , Lng: -</small>
+                </div>
+                <span id="signal-badge" class="badge">No Signal</span>
+            </div>
+
+            <div class="map-style-switcher">
+                <button class="style-btn active" data-style="street" title="Street Map">Street</button>
+                <button class="style-btn" data-style="dark" title="Dark Map">Dark</button>
+                <button class="style-btn" data-style="satellite" title="Satellite">Satellite</button>
+            </div>
+        </div>
+
+        <!-- Inline Status / Error Banner -->
+        <div id="status-banner" class="status-banner hidden"></div>
+
+        <!-- Bottom Control & Telemetry Panel -->
+        <div class="bottom-panel">
+            <!-- Primary Actions -->
+            <div class="action-row">
+                <button id="btn-locate" class="btn primary">
+                    <i class="material-icons">my_location</i> Locate Me
+                </button>
+                <button id="btn-watch" class="btn accent">
+                    <i class="material-icons">play_arrow</i> Start Watch
+                </button>
+                <button id="btn-stop" class="btn danger" disabled>
+                    <i class="material-icons">stop</i> Stop
+                </button>
+                <button id="btn-save-pin" class="btn icon-btn" title="Save Current Location">
+                    <i class="material-icons">add_location_alt</i>
+                </button>
+                <button id="btn-places" class="btn icon-btn" title="Saved Places & Geofence">
+                    <i class="material-icons">bookmarks</i>
+                </button>
+                <button id="btn-history" class="btn icon-btn" title="Trip History & Export">
+                    <i class="material-icons">history</i>
+                </button>
+                <button id="btn-copy" class="btn icon-btn" title="Copy Coordinates">
+                    <i class="material-icons">content_copy</i>
+                </button>
+                <button id="btn-share" class="btn icon-btn" title="Share Location">
+                    <i class="material-icons">share</i>
+                </button>
+            </div>
+
+            <!-- Live Telemetry Dashboard -->
+            <div class="telemetry-grid">
+                <div class="stat-box">
+                    <span class="label">Speed</span>
+                    <span class="value" id="stat-speed">0.0 <small>km/h</small></span>
+                </div>
+                <div class="stat-box">
+                    <span class="label">Heading</span>
+                    <span class="value compass-wrap">
+                        <i id="compass-needle" class="material-icons">navigation</i>
+                        <span id="stat-heading">--°</span>
+                    </span>
+                </div>
+                <div class="stat-box">
+                    <span class="label">Accuracy</span>
+                    <span class="value" id="stat-accuracy">- <small>m</small></span>
+                </div>
+                <div class="stat-box">
+                    <span class="label">Altitude</span>
+                    <span class="value" id="stat-altitude">- <small>m</small></span>
+                </div>
+                <div class="stat-box">
+                    <span class="label">Distance</span>
+                    <span class="value" id="stat-distance">0.00 <small>km</small></span>
+                </div>
+                <div class="stat-box">
+                    <span class="label">Elapsed</span>
+                    <span class="value" id="stat-elapsed">00:00</span>
+                </div>
+                <div class="stat-box">
+                    <span class="label">Max Speed</span>
+                    <span class="value" id="stat-max-speed">0.0 <small>km/h</small></span>
+                </div>
+                <div class="stat-box">
+                    <span class="label">Wake Lock</span>
+                    <span class="value" id="stat-wakelock">Off</span>
+                </div>
+            </div>
+        </div>
+        <!-- Saved Places & Geofence Drawer -->
+        <div id="places-drawer" class="side-drawer">
+            <div class="drawer-header">
+                <div class="drawer-title">
+                    <i class="material-icons">bookmarks</i>
+                    <span>Saved Places</span>
+                </div>
+                <i id="close-drawer" class="material-icons close-icon">close</i>
+            </div>
+
+            <!-- Save New Pin Form -->
+            <div class="pin-form">
+                <input type="text" id="pin-label" placeholder="Label (e.g., Parked Car, Cafe)">
+                <input type="text" id="pin-note" placeholder="Optional note...">
+                <button id="confirm-save-pin" class="btn primary">
+                    <i class="material-icons">push_pin</i> Save Current Location
+                </button>
+            </div>
+
+            <!-- Active Geofence Status Card -->
+            <div id="geofence-card" class="geofence-card hidden">
+                <div class="geofence-info">
+                    <span class="geofence-title"><i class="material-icons">radar</i> Active Geofence</span>
+                    <p id="geofence-details">--</p>
+                </div>
+                <button id="btn-clear-geofence" class="btn danger small-btn">Clear</button>
+            </div>
+
+            <!-- Saved Places List -->
+            <div id="places-list" class="places-list">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- Trip History & Export Drawer -->
+        <div id="history-drawer" class="side-drawer">
+            <div class="drawer-header">
+                <div class="drawer-title">
+                    <i class="material-icons">history</i>
+                    <span>Trip History</span>
+                </div>
+                <i id="close-history" class="material-icons close-icon">close</i>
+            </div>
+
+            <!-- Active Replay Banner -->
+            <div id="replay-banner" class="replay-banner hidden">
+                <span id="replay-title">Replaying trip...</span>
+                <button id="btn-clear-replay" class="btn danger small-btn">Clear</button>
+            </div>
+
+            <!-- Saved Trips List -->
+            <div id="trips-list" class="places-list">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet Map JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
