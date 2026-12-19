@@ -1,3 +1,23 @@
+// ================= COLLAPSIBLE BOTTOM PANEL =================
+const bottomPanel = document.getElementById('bottom-panel');
+const panelToggle = document.getElementById('panel-toggle');
+const panelToggleText = document.getElementById('panel-toggle-text');
+
+function setPanelCollapsed(collapsed) {
+    bottomPanel.classList.toggle('collapsed', collapsed);
+    panelToggleText.textContent = collapsed ? 'Show Telemetry' : 'Hide Telemetry';
+}
+
+panelToggle.addEventListener('click', () => {
+    const isCollapsed = bottomPanel.classList.contains('collapsed');
+    setPanelCollapsed(!isCollapsed);
+});
+
+// Start collapsed on mobile screens so the map gets maximum visibility
+if (window.innerWidth <= 600) {
+    setPanelCollapsed(true);
+}
+
 // ================= MAP INITIALIZATION =================
 const tileLayers = {
     street: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {

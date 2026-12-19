@@ -39,7 +39,15 @@
         <div id="status-banner" class="status-banner hidden"></div>
 
         <!-- Bottom Control & Telemetry Panel -->
-        <div class="bottom-panel">
+        <div class="bottom-panel" id="bottom-panel">
+            <!-- Collapse / Expand Handle -->
+            <div class="panel-handle" id="panel-toggle" title="Toggle Telemetry Panel">
+                <div class="handle-bar"></div>
+                <span class="handle-label">
+                    <i class="material-icons" id="panel-chevron">expand_more</i>
+                    <span id="panel-toggle-text">Hide Telemetry</span>
+                </span>
+            </div>
             <!-- Primary Actions -->
             <div class="action-row">
                 <button id="btn-locate" class="btn primary">

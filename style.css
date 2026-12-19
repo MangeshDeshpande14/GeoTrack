@@ -32,6 +32,9 @@ html {
 .app-container {
     position: relative;
     height: 100vh;
+    /* Fallback for older browsers */
+    height: 100dvh;
+    /* Accounts for mobile Safari/Chrome address bars */
     width: 100vw;
 }
 
@@ -597,4 +600,108 @@ html {
 
 .trip-pill strong {
     color: var(--text);
+}
+
+/* ================= COLLAPSIBLE BOTTOM PANEL & MOBILE FIXES ================= */
+.bottom-panel {
+    max-height: calc(100dvh - 130px);
+    display: flex;
+    flex-direction: column;
+    transition: padding 0.25s ease;
+}
+
+.panel-handle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 0 10px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.handle-bar {
+    width: 40px;
+    height: 4px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.28);
+    transition: background 0.2s;
+}
+
+.panel-handle:hover .handle-bar {
+    background: rgba(255, 255, 255, 0.55);
+}
+
+.handle-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.handle-label i {
+    font-size: 16px;
+    transition: transform 0.25s ease;
+}
+
+/* Telemetry Collapse Animation */
+.telemetry-grid {
+    overflow-y: auto;
+    max-height: 280px;
+    transition: max-height 0.3s ease, opacity 0.25s ease, margin 0.25s ease;
+}
+
+.bottom-panel.collapsed .telemetry-grid {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    margin-top: 0;
+}
+
+.bottom-panel.collapsed .action-row {
+    margin-bottom: 0;
+}
+
+.bottom-panel.collapsed #panel-chevron {
+    transform: rotate(180deg);
+}
+
+/* Mobile-Specific Polish */
+@media (max-width: 600px) {
+    .bottom-panel {
+        bottom: calc(10px + env(safe-area-inset-bottom));
+        width: calc(100% - 20px);
+        padding: 10px 12px;
+        border-radius: 14px;
+    }
+
+    .action-row {
+        gap: 6px;
+        margin-bottom: 10px;
+    }
+
+    .btn {
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+
+    .btn.icon-btn {
+        padding: 8px 9px;
+    }
+
+    .telemetry-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+        max-height: 36dvh;
+        /* Scrollable if screen is very short */
+    }
+
+    .stat-box {
+        padding: 6px 8px;
+    }
+
+    .stat-box .value {
+        font-size: 13px;
+    }
 }
